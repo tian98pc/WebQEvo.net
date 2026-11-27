@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contacto y Cotización | Quantum Evolution SpA</title>
-  <meta name="description" content="Solicita tu cotización gratuita de soporte técnico, PC Gamer, formateo o redes UTP con Quantum Evolution SpA, o paga tu reserva con SumUp.">
+  <title>Reserva tu Visita Técnica y Cotización | Quantum Evolution SpA</title>
+  <meta name="description" content="Reserva tu visita técnica acá eligiendo día y hora disponible (viernes y sábados) con pago seguro vía SumUp, o solicita tu cotización gratuita con Quantum Evolution SpA.">
   <link rel="canonical" href="https://quantumevo.net/contacto.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Quantum Evolution SpA">
-  <meta property="og:title" content="Solicita tu Cotización | Quantum Evolution SpA">
-  <meta property="og:description" content="Cotiza tu servicio tecnológico en minutos, escríbenos por WhatsApp o paga tu reserva con SumUp.">
+  <meta property="og:title" content="Reserva tu Visita Técnica o Cotiza | Quantum Evolution SpA">
+  <meta property="og:description" content="Agenda tu visita técnica en nuestro calendario de horas disponibles (viernes y sábados) o envíanos tu solicitud de cotización.">
   <meta property="og:url" content="https://quantumevo.net/contacto.html">
   <meta property="og:image" content="https://quantumevo.net/assets/img/logo.png">
   <link rel="icon" href="assets/img/logo.png" type="image/png">
@@ -43,16 +43,16 @@
           <a href="contacto.html#cotizar" class="btn btn--outline-dark">
             <i class="fas fa-file-signature" aria-hidden="true"></i> Solicitar cotización
           </a>
-          <a href="https://pay.sumup.com/b2c/QP0XE4X3" class="btn btn--sumup" target="_blank" rel="noopener noreferrer">
-            <i class="fas fa-credit-card" aria-hidden="true"></i> Paga tu reserva con SumUp
+          <a href="contacto.html#reservar" class="btn btn--sumup">
+            <i class="fas fa-calendar-check" aria-hidden="true"></i> Reserva tu visita técnica acá
           </a>
         </div>
       </nav>
 
       <div class="header-actions">
         <a href="contacto.html#cotizar" class="btn btn--outline-dark btn--sm btn--cotizar-desktop">Cotizar</a>
-        <a href="https://pay.sumup.com/b2c/QP0XE4X3" class="btn btn--sumup btn--sm" target="_blank" rel="noopener noreferrer" title="Paga tu reserva de visita técnica o diagnóstico con SumUp">
-          <i class="fas fa-credit-card" aria-hidden="true"></i> Pagar reserva
+        <a href="contacto.html#reservar" class="btn btn--sumup btn--sm" title="Reserva tu visita técnica acá">
+          <i class="fas fa-calendar-check" aria-hidden="true"></i> Reservar visita
         </a>
         <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="main-nav">
           <i class="fas fa-bars" aria-hidden="true"></i>
@@ -64,17 +64,213 @@
   <main id="contenido">
     <section class="page-hero">
       <div class="container page-hero-inner">
-        <span class="eyebrow eyebrow--dark">Cotización y Reserva</span>
-        <h1>Contáctanos</h1>
-        <p>Cuéntanos qué servicio necesitas para enviarte una cotización clara y sin compromiso, o paga tu reserva de visita técnica con SumUp.</p>
+        <span class="eyebrow eyebrow--dark">Agenda y Cotización</span>
+        <h1>Reserva tu visita técnica acá</h1>
+        <p>Elige un día y hora disponible en nuestra agenda para bloquear tu visita técnica y continuar al pago seguro con SumUp, o envíanos una cotización gratuita más abajo.</p>
+        <div class="page-hero-tabs">
+          <a href="#reservar" class="btn btn--sumup btn--sm">
+            <i class="fas fa-calendar-check" aria-hidden="true"></i> Calendario de visitas técnicas
+          </a>
+          <a href="#cotizar" class="btn btn--outline-dark btn--sm">
+            <i class="fas fa-file-signature" aria-hidden="true"></i> Solicitar cotización
+          </a>
+        </div>
       </div>
     </section>
 
-    <section class="section" id="cotizar">
+    <!-- SECCIÓN 1: Calendario de Reserva + Paso de Pago SumUp -->
+    <section class="section" id="reservar">
+      <div class="container">
+        <div class="booking-header">
+          <div>
+            <span class="eyebrow eyebrow--light">Horarios disponibles · Hora de Santiago</span>
+            <h2>Agenda tu visita técnica</h2>
+            <p>Atención en bloques de 1 hora: <strong>viernes de 15:00 a 19:00</strong> y <strong>sábados de 09:00 a 19:00</strong>.</p>
+          </div>
+          <ol class="booking-steps" aria-label="Pasos de la reserva">
+            <li class="booking-step is-active" data-step="1">
+              <span>1</span> Elige fecha y hora
+            </li>
+            <li class="booking-step" data-step="2">
+              <span>2</span> Tus datos
+            </li>
+            <li class="booking-step" data-step="3">
+              <span>3</span> Link de pago
+            </li>
+          </ol>
+        </div>
+
+        <div class="booking-grid">
+          <!-- Columna Izquierda: Calendario y Bloques Horarios -->
+          <div class="booking-card booking-calendar-card">
+            <div class="cal-toolbar">
+              <button type="button" class="cal-nav-btn" id="cal-prev" aria-label="Mes anterior">
+                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+              </button>
+              <h3 class="cal-month-label" id="cal-month-label">Cargando...</h3>
+              <button type="button" class="cal-nav-btn" id="cal-next" aria-label="Mes siguiente">
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="cal-weekdays" aria-hidden="true">
+              <span>Lu</span>
+              <span>Ma</span>
+              <span>Mi</span>
+              <span>Ju</span>
+              <span>Vi</span>
+              <span>Sá</span>
+              <span>Do</span>
+            </div>
+
+            <div class="cal-days" id="cal-days" role="grid" aria-label="Calendario de días disponibles"></div>
+
+            <div class="cal-legend">
+              <span><i class="cal-dot cal-dot--available" aria-hidden="true"></i> Disponible</span>
+              <span><i class="cal-dot cal-dot--selected" aria-hidden="true"></i> Seleccionado</span>
+              <span><i class="cal-dot cal-dot--full" aria-hidden="true"></i> Sin cupo</span>
+            </div>
+
+            <div class="slots-panel">
+              <div class="slots-panel-head">
+                <h4 id="slots-date-title">Selecciona un viernes o sábado</h4>
+                <span class="slots-badge" id="slots-count-badge"></span>
+              </div>
+              <div class="slots-grid" id="slots-grid" role="group" aria-label="Horas disponibles"></div>
+              <p class="slots-sync-note" id="slots-sync-note"></p>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Formulario de Reserva -> Confirmación y Link de Pago SumUp -->
+          <div class="booking-card booking-form-card">
+            <!-- Paso 2: Datos de la reserva -->
+            <div id="booking-form-view">
+              <h3>Completa tus datos para bloquear tu hora</h3>
+              <div class="selected-slot-banner" id="selected-slot-banner">
+                <i class="fas fa-clock" aria-hidden="true"></i>
+                <span id="selected-slot-text">Selecciona un día y horario en el calendario para continuar.</span>
+              </div>
+
+              <form id="booking-form" method="post" novalidate>
+                <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <input type="hidden" id="booking-date" name="date">
+                <input type="hidden" id="booking-time" name="time">
+
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="booking-nombre">Nombre completo *</label>
+                    <input type="text" id="booking-nombre" name="nombre" placeholder="Ej. Camila Pérez" required autocomplete="name">
+                  </div>
+
+                  <div class="form-field">
+                    <label for="booking-telefono">WhatsApp / Teléfono *</label>
+                    <input type="tel" id="booking-telefono" name="telefono" placeholder="+56 9 1234 5678" required autocomplete="tel">
+                  </div>
+
+                  <div class="form-field form-field--full">
+                    <label for="booking-email">Correo electrónico *</label>
+                    <input type="email" id="booking-email" name="email" placeholder="tu@correo.cl" required autocomplete="email">
+                  </div>
+
+                  <div class="form-field">
+                    <label for="booking-modalidad">Modalidad *</label>
+                    <select id="booking-modalidad" name="modalidad" required>
+                      <option value="A domicilio">A domicilio (Santiago)</option>
+                      <option value="Remoto">Remoto (online)</option>
+                    </select>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="booking-servicio">Motivo de la visita *</label>
+                    <select id="booking-servicio" name="servicio" required>
+                      <option value="Visita técnica / diagnóstico">Visita técnica / diagnóstico</option>
+                      <option value="Asesoria adulto mayor">Configuración y asesoría adulto mayor</option>
+                      <option value="Formateo de computadores">Formateo de computadores</option>
+                      <option value="Instalacion de software">Instalación de software</option>
+                      <option value="Reparacion y mantencion">Reparación / mantención PC o smartphone</option>
+                      <option value="Cableado de red UTP">Cableado de red UTP / RJ45</option>
+                      <option value="Armado de PC Gamer">Armado de PC Gamer</option>
+                      <option value="Asesoramiento online y presencial">Asesoramiento técnico</option>
+                    </select>
+                  </div>
+
+                  <div class="form-field form-field--full">
+                    <label for="booking-direccion">Comuna / Dirección (si es a domicilio) o detalle del problema</label>
+                    <textarea id="booking-direccion" name="notas" rows="3" placeholder="Indica tu comuna/dirección o una breve descripción del equipo y síntoma..."></textarea>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="booking-submit-btn" class="btn btn--sumup btn--lg" style="width: 100%;" disabled>
+                    <i class="fas fa-calendar-check" aria-hidden="true"></i> Confirmar hora y ver link de pago
+                  </button>
+                </div>
+
+                <div id="booking-status" class="form-status" role="status" aria-live="polite"></div>
+
+                <p class="booking-footnote">
+                  <i class="fas fa-lock" aria-hidden="true"></i>
+                  <span>Al confirmar, tu hora se bloquea automáticamente en el calendario y se habilita el botón de pago seguro en <strong>SumUp</strong>.</span>
+                </p>
+              </form>
+            </div>
+
+            <!-- Paso 3: Confirmación + Link de Pago SumUp -->
+            <div id="booking-payment-view" class="booking-payment-view" hidden>
+              <div class="booking-confirmed-badge">
+                <i class="fas fa-circle-check" aria-hidden="true"></i>
+                <span>¡Hora reservada en nuestra agenda!</span>
+              </div>
+
+              <h3>Paso final: Completa el pago de tu visita técnica</h3>
+              <p class="booking-payment-desc">
+                Bloqueamos tu horario para que nadie más pueda tomarlo. Finaliza el pago de tu visita técnica de forma segura en SumUp para confirmar tu atención.
+              </p>
+
+              <dl class="booking-summary-box" id="booking-summary-box">
+                <div>
+                  <dt>Código</dt>
+                  <dd id="summary-code">—</dd>
+                </div>
+                <div>
+                  <dt>Fecha</dt>
+                  <dd id="summary-date">—</dd>
+                </div>
+                <div>
+                  <dt>Horario</dt>
+                  <dd id="summary-time">—</dd>
+                </div>
+                <div>
+                  <dt>Modalidad</dt>
+                  <dd id="summary-modalidad">—</dd>
+                </div>
+                <div>
+                  <dt>Servicio</dt>
+                  <dd id="summary-servicio">—</dd>
+                </div>
+              </dl>
+
+              <div class="booking-payment-actions">
+                <a href="https://pay.sumup.com/b2c/QP0XE4X3" id="sumup-pay-link" class="btn btn--sumup btn--lg" target="_blank" rel="noopener noreferrer" style="width: 100%;">
+                  <i class="fas fa-credit-card" aria-hidden="true"></i> Ir al link de pago (SumUp)
+                </a>
+                <button type="button" id="booking-reset-btn" class="btn btn--outline-light btn--sm" style="width: 100%;">
+                  Agendar otra visita técnica
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: Formulario de Cotización + Canales Directos -->
+    <section class="section section--subtle" id="cotizar">
       <div class="container contact-layout">
         <!-- Formulario de Cotización -->
         <div class="quote-card">
-          <h2>Formulario de cotización</h2>
+          <span class="eyebrow eyebrow--light" style="margin-bottom: 12px;">Sin compromiso</span>
+          <h2>¿Prefieres cotizar primero?</h2>
           <p class="quote-card-intro">Completa los datos de tu equipo o proyecto y te responderemos a la brevedad a tu correo o WhatsApp.</p>
 
           <form id="quote-form" method="post" novalidate>
@@ -138,14 +334,14 @@
           </form>
         </div>
 
-        <!-- Canales Directos + Reserva SumUp -->
-        <aside class="info-stack" aria-label="Canales de contacto y reserva">
+        <!-- Canales Directos + Acceso rápido al calendario -->
+        <aside class="info-stack" aria-label="Canales de contacto y horarios">
           <div class="info-card sumup-card">
-            <span class="eyebrow eyebrow--dark" style="margin-bottom: 12px;">Pago seguro</span>
-            <h3>Pago de reserva o diagnóstico</h3>
-            <p>¿Ya coordinamos o quieres asegurar tu visita técnica? Paga tu reserva en línea de forma rápida y segura con SumUp.</p>
-            <a href="https://pay.sumup.com/b2c/QP0XE4X3" class="btn btn--sumup" target="_blank" rel="noopener noreferrer" style="width: 100%;">
-              <i class="fas fa-credit-card" aria-hidden="true"></i> Paga tu reserva con SumUp
+            <span class="eyebrow eyebrow--dark" style="margin-bottom: 12px;">Horarios de visitas</span>
+            <h3>Reserva tu visita técnica acá</h3>
+            <p>Atendemos visitas técnicas los <strong>viernes de 15:00 a 19:00</strong> y <strong>sábados de 09:00 a 19:00</strong>. Selecciona tu bloque en el calendario y luego accede al link de pago en SumUp.</p>
+            <a href="#reservar" class="btn btn--sumup" style="width: 100%;">
+              <i class="fas fa-calendar-check" aria-hidden="true"></i> Ver horas disponibles
             </a>
           </div>
 
@@ -214,7 +410,7 @@
             <li><a href="servicios.html">Servicios</a></li>
             <li><a href="nosotros.html">Nosotros</a></li>
             <li><a href="contacto.html#cotizar">Cotizar servicio</a></li>
-            <li><a href="https://pay.sumup.com/b2c/QP0XE4X3" target="_blank" rel="noopener noreferrer">Paga tu reserva con SumUp</a></li>
+            <li><a href="contacto.html#reservar">Reserva tu visita técnica acá</a></li>
           </ul>
         </div>
 
