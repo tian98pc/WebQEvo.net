@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Privado | Quantum Evolution SpA</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/img/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="admin-body">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="admin.html" class="brand-link" aria-label="Panel Privado Quantum Evolution">
+        <img src="assets/img/logo.png" alt="Logo Quantum Evolution" class="brand-logo" width="44" height="44">
+        <span class="brand-text">
+          <span class="brand-name">Quantum Evolution</span>
+          <span class="brand-sub">Panel Privado</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <a href="contacto.html#reservar" class="btn btn--outline-dark btn--sm admin-public-btn" title="Ver agenda pública">
+          <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+          <span class="admin-public-label-full">Ver agenda pública</span>
+          <span class="admin-public-label-short">Agenda</span>
+        </a>
+        <button type="button" id="admin-logout-btn" class="btn btn--sumup btn--sm" hidden>
+          <i class="fas fa-right-from-bracket" aria-hidden="true"></i> Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="container">
+      <!-- Vista de Acceso -->
+      <section id="admin-login-section" class="admin-login-wrap">
+        <div class="admin-login-card">
+          <span class="eyebrow eyebrow--light">Acceso restringido</span>
+          <h1>Panel de Reservas y Horarios</h1>
+          <p class="admin-login-desc">Ingresa tu clave de administrador (`ADMIN_TOKEN`) para ver y liberar visitas técnicas o ajustar tus horarios disponibles.</p>
+
+          <form id="admin-login-form" novalidate>
+            <div class="form-field">
+              <label for="admin-token-input">Clave de administrador</label>
+              <div class="password-wrap">
+                <input type="password" id="admin-token-input" name="token" placeholder="Ingresa tu clave secreta" required autocomplete="current-password">
+                <button type="button" id="toggle-token-visibility" class="password-toggle" aria-label="Mostrar u ocultar clave">
+                  <i class="fas fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="admin-login-submit" class="btn btn--primary btn--lg" style="width: 100%;">
+                <i class="fas fa-lock-open" aria-hidden="true"></i> Ingresar al panel
+              </button>
+            </div>
+
+            <div id="admin-login-status" class="form-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Vista del Dashboard -->
+      <section id="admin-dashboard-section" hidden>
+        <div class="admin-top-bar">
+          <div>
+            <span class="eyebrow eyebrow--light" id="admin-mode-badge">Conectado a Cloudflare KV</span>
+            <h1>Gestión de Agenda</h1>
+          </div>
+          <div class="admin-top-actions">
+            <button type="button" id="admin-refresh-btn" class="btn btn--outline-light btn--sm">
+              <i class="fas fa-rotate" aria-hidden="true"></i> Actualizar
+            </button>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="admin-stats-grid">
+          <div class="admin-stat-card">
+            <span class="admin-stat-label">Próximas visitas</span>
+            <strong class="admin-stat-value" id="stat-upcoming">0</strong>
+          </div>
+          <div class="admin-stat-card">
+            <span class="admin-stat-label">Visitas hoy</span>
+            <strong class="admin-stat-value" id="stat-today">0</strong>
+          </div>
+          <div class="admin-stat-card">
+            <span class="admin-stat-label">Días habilitados</span>
+            <strong class="admin-stat-value admin-stat-value--sm" id="stat-days">—</strong>
+          </div>
+          <div class="admin-stat-card">
+            <span class="admin-stat-label">Fechas bloqueadas</span>
+            <strong class="admin-stat-value" id="stat-blocked">0</strong>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-tabs" role="tablist" aria-label="Secciones del panel">
+          <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-tab="bookings">
+            <i class="fas fa-calendar-check" aria-hidden="true"></i> Reservas
+          </button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="schedule">
+            <i class="fas fa-clock" aria-hidden="true"></i> Horarios y bloqueos
+          </button>
+        </div>
+
+        <!-- Tab 1: Reservas -->
+        <div id="panel-bookings" class="admin-panel" role="tabpanel">
+          <div class="admin-panel-toolbar">
+            <div class="admin-filter-group" role="group" aria-label="Filtrar reservas">
+              <button type="button" class="filter-pill is-active" data-filter="upcoming">Próximas</button>
+              <button type="button" class="filter-pill" data-filter="all">Todas</button>
+              <button type="button" class="filter-pill" data-filter="past">Pasadas</button>
+            </div>
+            <span class="admin-count-label" id="bookings-count-label">0 reservas</span>
+          </div>
+
+          <div id="admin-bookings-status" class="form-status" role="status" aria-live="polite"></div>
+          <div id="bookings-list" class="bookings-list"></div>
+        </div>
+
+        <!-- Tab 2: Horarios y Días Bloqueados -->
+        <div id="panel-schedule" class="admin-panel" role="tabpanel" hidden>
+          <div class="schedule-layout">
+            <div class="booking-card">
+              <div class="schedule-card-head">
+                <div>
+                  <h2>Horario semanal de visitas</h2>
+                  <p>Activa los días en que atiendes y haz clic en los bloques de 1 hora que quieras ofrecer en tu agenda pública.</p>
+                </div>
+              </div>
+
+              <div id="schedule-days-editor" class="schedule-days-editor"></div>
+            </div>
+
+            <div class="booking-card">
+              <h2>Bloquear fechas puntuales</h2>
+              <p class="schedule-sub">Ideal para feriados, vacaciones o días en que no atenderás aunque sea viernes o sábado.</p>
+
+              <div class="blocked-add-row">
+                <input type="date" id="blocked-date-input" aria-label="Fecha a bloquear">
+                <button type="button" id="add-blocked-date-btn" class="btn btn--outline-light btn--sm">
+                  <i class="fas fa-ban" aria-hidden="true"></i> Bloquear día
+                </button>
+              </div>
+
+              <div id="blocked-dates-list" class="blocked-dates-list"></div>
+
+              <div class="schedule-save-box">
+                <button type="button" id="save-schedule-btn" class="btn btn--primary btn--lg" style="width: 100%;">
+                  <i class="fas fa-floppy-disk" aria-hidden="true"></i> Guardar horarios y bloqueos
+                </button>
+                <button type="button" id="reset-schedule-btn" class="btn btn--outline-light btn--sm" style="width: 100%;">
+                  Restaurar por defecto (Vie 15–19 / Sáb 09–19)
+                </button>
+                <div id="admin-schedule-status" class="form-status" role="status" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

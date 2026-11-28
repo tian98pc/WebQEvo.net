@@ -13,12 +13,19 @@ const SUMUP_PAYMENT_URL = "https://pay.sumup.com/b2c/QP0XE4X3";
 
 const BOOKING_TIMEZONE = "America/Santiago";
 const BOOKING_MAX_DAYS = 60;
-const BOOKING_SCHEDULE = {
-  5: ["15:00", "16:00", "17:00", "18:00"], // Viernes 15:00 a 19:00
-  6: ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"] // Sábado 09:00 a 19:00
+const DEFAULT_BOOKING_SCHEDULE = {
+  "0": [],
+  "1": [],
+  "2": [],
+  "3": [],
+  "4": [],
+  "5": ["15:00", "16:00", "17:00", "18:00"], // Viernes 15:00 a 19:00
+  "6": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"] // Sábado 09:00 a 19:00
 };
 
 const LOCAL_DEMO_STORAGE_KEY = "qe_demo_bookings_v1";
+const LOCAL_DEMO_RECORDS_KEY = "qe_demo_booking_records_v1";
+const LOCAL_DEMO_SCHEDULE_KEY = "qe_demo_schedule_v1";
 
 document.addEventListener("DOMContentLoaded", () => {
   initMobileMenu();
@@ -152,7 +159,7 @@ function readLocalDemoBookings() {
   }
 }
 
-function writeLocalDemoBooking(dateStr, timeStr) {
+function writeLocalDemoBooking(dateStr, timeStr, record) {
   const current = readLocalDemoBookings();
   const list = Array.isArray(current[dateStr]) ? current[dateStr] : [];
   if (!list.includes(timeStr)) {
@@ -164,6 +171,51 @@ function writeLocalDemoBooking(dateStr, timeStr) {
       // Ignore storage errors in private browsing
     }
   }
+  if (record) {
+    try {
+      const records = JSON.parse(localStorage.getItem(LOCAL_DEMO_RECORDS_KEY) || "[]");
+      records.push(record);
+      localStorage.setItem(LOCAL_DEMO_RECORDS_KEY, JSON.stringify(records));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+}
+
+function readLocalDemoSchedule() {
+  try {
+    const raw = localStorage.getItem(LOCAL_DEMO_SCHEDULE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function formatScheduleSummaryHtml(scheduleDays) {
+  const dayNames = {
+    "1": "lunes",
+    "2": "martes",
+    "3": "miércoles",
+    "4": "jueves",
+    "5": "viernes",
+    "6": "sábados",
+    "0": "domingos"
+  };
+  const order = ["1", "2", "3", "4", "5", "6", "0"];
+  const parts = [];
+  for (const key of order) {
+    const slots = Array.isArray(scheduleDays[key]) ? [...scheduleDays[key]].sort() : [];
+    if (slots.length === 0) continue;
+    const first = slots[0];
+    const lastHour = Number(slots[slots.length - 1].slice(0, 2)) + 1;
+    const end = `${String(lastHour).padStart(2, "0")}:00`;
+    parts.push(`<strong>${dayNames[key]} de ${first} a ${end}</strong>`);
+  }
+  if (parts.length === 0) {
+    return "Por el momento no hay horarios habilitados en la agenda. Escríbenos por WhatsApp o solicita una cotización.";
+  }
+  return `Atención en bloques de 1 hora: ${parts.join(" · ")}.`;
 }
 
 /* ==========================================================================
@@ -203,7 +255,22 @@ function initBookingCalendar() {
     selectedDate: null,
     selectedTime: null,
     bookedByDate: {},
+    schedule: { ...DEFAULT_BOOKING_SCHEDULE },
+    blockedDates: [],
     backendMode: "loading" // 'kv' | 'kv-unconfigured' | 'local-demo'
+  };
+
+  const scheduleSummaryEl = document.getElementById("booking-schedule-summary");
+
+  const getSlotsForDow = (dow) => {
+    const list = state.schedule[String(dow)] ?? state.schedule[dow];
+    return Array.isArray(list) ? list : [];
+  };
+
+  const updateScheduleSummary = () => {
+    if (scheduleSummaryEl) {
+      scheduleSummaryEl.innerHTML = formatScheduleSummaryHtml(state.schedule);
+    }
   };
 
   const setActiveStep = (stepNumber) => {
@@ -227,9 +294,10 @@ function initBookingCalendar() {
   };
 
   const getAvailableSlotsForDate = (dateStr) => {
+    if (state.blockedDates.includes(dateStr)) return [];
     const dow = getDayOfWeek(dateStr);
-    const baseSlots = BOOKING_SCHEDULE[dow];
-    if (!baseSlots) return [];
+    const baseSlots = getSlotsForDow(dow);
+    if (!baseSlots || baseSlots.length === 0) return [];
 
     const delta = diffDays(santiagoNow.date, dateStr);
     if (delta < 0 || delta > BOOKING_MAX_DAYS) return [];
@@ -265,14 +333,26 @@ function initBookingCalendar() {
       const data = await response.json();
       if (data && data.ok) {
         state.backendMode = data.mode === "kv" ? "kv" : "kv-unconfigured";
+        if (data.schedule && typeof data.schedule === "object") {
+          state.schedule = data.schedule;
+        }
+        if (Array.isArray(data.blockedDates)) {
+          state.blockedDates = data.blockedDates;
+        }
         Object.assign(state.bookedByDate, data.booked || {});
       }
     } catch {
       state.backendMode = "local-demo";
+      const localSchedule = readLocalDemoSchedule();
+      if (localSchedule && localSchedule.days) {
+        state.schedule = localSchedule.days;
+        state.blockedDates = Array.isArray(localSchedule.blockedDates) ? localSchedule.blockedDates : [];
+      }
       const localDemo = readLocalDemoBookings();
       Object.assign(state.bookedByDate, localDemo);
     }
 
+    updateScheduleSummary();
     updateSyncNote();
   };
 
@@ -396,7 +476,8 @@ function initBookingCalendar() {
     for (let day = 1; day <= daysInMonth; day++) {
       const dateStr = toDateStr(state.viewYear, state.viewMonth, day);
       const dow = getDayOfWeek(dateStr);
-      const isScheduleDay = Boolean(BOOKING_SCHEDULE[dow]);
+      const isBlockedDate = state.blockedDates.includes(dateStr);
+      const isScheduleDay = !isBlockedDate && getSlotsForDow(dow).length > 0;
       const delta = diffDays(santiagoNow.date, dateStr);
       const inRange = delta >= 0 && delta <= BOOKING_MAX_DAYS;
       const openSlots = isScheduleDay && inRange ? countOpenSlots(dateStr) : 0;
@@ -539,11 +620,16 @@ function initBookingCalendar() {
         if (existing.includes(payload.time)) {
           throw { code: "SLOT_TAKEN", message: "Esa hora ya fue reservada. Por favor elige otro bloque disponible." };
         }
-        writeLocalDemoBooking(payload.date, payload.time);
+        const demoId = `QE-${payload.date.replace(/-/g, "").slice(2)}-${payload.time.replace(":", "")}-DEMO`;
+        writeLocalDemoBooking(payload.date, payload.time, {
+          ...payload,
+          id: demoId,
+          createdAt: new Date().toISOString()
+        });
         state.bookedByDate[payload.date] = [...existing, payload.time].sort();
         bookingResult = {
           ok: true,
-          bookingId: `QE-${payload.date.replace(/-/g, "").slice(2)}-${payload.time.replace(":", "")}-DEMO`,
+          bookingId: demoId,
           date: payload.date,
           time: payload.time,
           sumupUrl: SUMUP_PAYMENT_URL

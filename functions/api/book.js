@@ -1,6 +1,7 @@
 /**
  * Cloudflare Pages Function — POST /api/book & DELETE /api/book
- * Reserva y bloquea un bloque horario en Cloudflare KV (BOOKINGS_KV).
+ * Valida contra el horario dinámico (config:schedule en KV o por defecto)
+ * y reserva/bloquea un bloque horario en Cloudflare KV (BOOKINGS_KV).
  */
 
 const TIMEZONE = "America/Santiago";
@@ -8,9 +9,14 @@ const SUMUP_URL = "https://pay.sumup.com/b2c/QP0XE4X3";
 const MAX_DAYS_AHEAD = 60;
 const TTL_SECONDS = 60 * 60 * 24 * 180; // 180 días
 
-const SCHEDULE = {
-  5: ["15:00", "16:00", "17:00", "18:00"], // Viernes 15:00 a 19:00
-  6: ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"] // Sábado 09:00 a 19:00
+const DEFAULT_SCHEDULE = {
+  "0": [],
+  "1": [],
+  "2": [],
+  "3": [],
+  "4": [],
+  "5": ["15:00", "16:00", "17:00", "18:00"], // Viernes 15:00 a 19:00
+  "6": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"] // Sábado 09:00 a 19:00
 };
 
 function getDayOfWeek(dateStr) {
@@ -66,6 +72,41 @@ function generateBookingId(dateStr, timeStr) {
   return `QE-${compactDate}-${compactTime}-${rand}`;
 }
 
+function constantTimeEquals(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const enc = new TextEncoder();
+  const bufA = enc.encode(a);
+  const bufB = enc.encode(b);
+  if (bufA.length !== bufB.length) return false;
+  let diff = 0;
+  for (let i = 0; i < bufA.length; i++) {
+    diff |= bufA[i] ^ bufB[i];
+  }
+  return diff === 0;
+}
+
+async function loadScheduleConfig(kv) {
+  try {
+    const raw = await kv.get("config:schedule");
+    if (!raw) return { days: DEFAULT_SCHEDULE, blockedDates: [] };
+    const parsed = JSON.parse(raw);
+    const days = { ...DEFAULT_SCHEDULE };
+    if (parsed && parsed.days && typeof parsed.days === "object") {
+      for (const k of ["0", "1", "2", "3", "4", "5", "6"]) {
+        if (Array.isArray(parsed.days[k])) {
+          days[k] = parsed.days[k];
+        }
+      }
+    }
+    const blockedDates = Array.isArray(parsed?.blockedDates)
+      ? parsed.blockedDates.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+      : [];
+    return { days, blockedDates };
+  } catch {
+    return { days: DEFAULT_SCHEDULE, blockedDates: [] };
+  }
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
@@ -87,7 +128,6 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, message: "Solicitud JSON inválida." }, 400);
   }
 
-  // Protección anti-bot
   if (body.botcheck) {
     return jsonResponse({ ok: false, message: "Solicitud rechazada." }, 400);
   }
@@ -113,14 +153,19 @@ export async function onRequestPost(context) {
     );
   }
 
-  const dow = getDayOfWeek(date);
-  const allowedSlots = SCHEDULE[dow];
-  if (!allowedSlots || !allowedSlots.includes(time)) {
+  const { days: scheduleDays, blockedDates } = await loadScheduleConfig(env.BOOKINGS_KV);
+  if (blockedDates.includes(date)) {
     return jsonResponse(
-      {
-        ok: false,
-        message: "Horario fuera de atención. Atendemos viernes de 15:00 a 19:00 y sábados de 09:00 a 19:00."
-      },
+      { ok: false, message: "Esa fecha no se encuentra disponible para visitas técnicas." },
+      400
+    );
+  }
+
+  const dow = String(getDayOfWeek(date));
+  const allowedSlots = scheduleDays[dow];
+  if (!Array.isArray(allowedSlots) || !allowedSlots.includes(time)) {
+    return jsonResponse(
+      { ok: false, message: "Horario fuera de atención disponible. Elige un bloque habilitado en el calendario." },
       400
     );
   }
@@ -206,11 +251,12 @@ export async function onRequestDelete(context) {
   const { request, env } = context;
 
   if (!env || !env.BOOKINGS_KV || !env.ADMIN_TOKEN) {
-    return jsonResponse({ ok: false, message: "Operación no habilitada." }, 403);
+    return jsonResponse({ ok: false, message: "Operación no habilitada (falta ADMIN_TOKEN)." }, 403);
   }
 
   const auth = request.headers.get("Authorization") || "";
-  if (auth !== `Bearer ${env.ADMIN_TOKEN}`) {
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  if (!constantTimeEquals(token, env.ADMIN_TOKEN)) {
     return jsonResponse({ ok: false, message: "No autorizado." }, 401);
   }
 
